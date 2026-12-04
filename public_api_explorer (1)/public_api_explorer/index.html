@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A simple dashboard that displays live information from public APIs." />
+  <title>API Pulse — Public API Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="API Pulse home">
+        <span class="brand-mark"><span></span><span></span><span></span></span>
+        <span>api<span class="brand-accent">pulse</span></span>
+      </a>
+
+      <div class="side-label">WORKSPACE</div>
+      <nav class="nav-list" aria-label="API views">
+        <button class="nav-item active" data-view="weather" type="button">
+          <span class="nav-icon">☼</span><span>Weather</span><span class="nav-arrow">↗</span>
+        </button>
+        <button class="nav-item" data-view="quotes" type="button">
+          <span class="nav-icon">❝</span><span>Daily quote</span>
+        </button>
+        <button class="nav-item" data-view="products" type="button">
+          <span class="nav-icon">▦</span><span>Products</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="side-label">CONNECTIONS</div>
+        <div class="connection-row"><span class="connection-dot"></span><span>Open-Meteo</span><span class="connection-state">Ready</span></div>
+        <div class="connection-row"><span class="connection-dot"></span><span>DummyJSON</span><span class="connection-state">Ready</span></div>
+        <div class="no-key-note"><span class="lock-icon">⌑</span><div><strong>No API keys needed</strong><small>Public endpoints, live data</small></div></div>
+        <div class="sidebar-footer">API PULSE <span>•</span> DEMO PROJECT</div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb"><span>Workspace</span><span class="crumb-slash">/</span><strong id="breadcrumb-current">Weather</strong></div>
+        <div class="topbar-actions">
+          <span class="live-pill"><span class="pulse-dot"></span> Public APIs</span>
+          <button id="refresh-button" class="icon-button" type="button" aria-label="Refresh current data" title="Refresh current data">↻</button>
+          <div class="avatar">AP</div>
+        </div>
+      </header>
+
+      <section class="page-heading">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line"></span> PUBLIC API EXPLORER</div>
+          <h1 id="page-title">Live data, <span>made simple.</span></h1>
+          <p id="page-subtitle">Explore real-time weather information from a public API.</p>
+        </div>
+        <div class="date-chip"><span class="date-icon">◷</span><span id="today-date">Today</span></div>
+      </section>
+
+      <section class="view-panel active" id="weather-view" aria-labelledby="page-title">
+        <div class="weather-toolbar panel-card">
+          <div class="toolbar-label"><span class="tiny-icon blue">⌕</span><div><strong>Find a location</strong><small>Search any city around the world</small></div></div>
+          <form id="weather-form" class="search-form">
+            <span class="search-icon">⌕</span>
+            <input id="city-input" type="text" value="Chennai" placeholder="Enter a city, e.g. Chennai" autocomplete="off" aria-label="City name" />
+            <button class="primary-button" type="submit">Get weather <span>→</span></button>
+          </form>
+        </div>
+
+        <div id="weather-message" class="inline-message" role="status" aria-live="polite"></div>
+        <div id="weather-content" class="weather-layout">
+          <article class="weather-hero panel-card">
+            <div class="weather-hero-top">
+              <div><div class="location-kicker">CURRENT WEATHER</div><h2 id="weather-location">Chennai, India</h2><p id="weather-time">Getting latest conditions…</p></div>
+              <div class="weather-symbol" id="weather-symbol" aria-hidden="true">☀️</div>
+            </div>
+            <div class="temperature-row"><div class="temperature" id="temperature">--<span>°C</span></div><div class="condition-block"><strong id="weather-condition">Loading weather</strong><span id="feels-like">Feels like --°</span></div></div>
+            <div class="hero-bottom"><span class="weather-source"><span class="source-check">✓</span> Live API data</span><span class="coords" id="weather-coords">Coordinates loading</span></div>
+          </article>
+          <div class="metrics-grid">
+            <article class="metric-card panel-card"><div class="metric-top"><span class="metric-icon humidity">≈</span><span class="metric-label">Humidity</span></div><div class="metric-value" id="humidity">--<small>%</small></div><div class="metric-caption">Relative humidity</div></article>
+            <article class="metric-card panel-card"><div class="metric-top"><span class="metric-icon wind">↗</span><span class="metric-label">Wind speed</span></div><div class="metric-value" id="wind-speed">--<small> km/h</small></div><div class="metric-caption">At your location</div></article>
+            <article class="metric-card panel-card"><div class="metric-top"><span class="metric-icon rain">⌁</span><span class="metric-label">Precipitation</span></div><div class="metric-value" id="precipitation">--<small> mm</small></div><div class="metric-caption">Current precipitation</div></article>
+            <article class="metric-card panel-card"><div class="metric-top"><span class="metric-icon sun">☼</span><span class="metric-label">Daylight</span></div><div class="metric-value daylight-value" id="daylight">--</div><div class="metric-caption">Local conditions</div></article>
+          </div>
+        </div>
+
+        <section class="forecast-section panel-card">
+          <div class="section-heading"><div><span class="section-kicker">THE NEXT FEW DAYS</span><h2>5-day forecast</h2></div><span class="section-note">Based on Open-Meteo forecast data</span></div>
+          <div id="forecast-grid" class="forecast-grid"><div class="forecast-loading">Loading forecast…</div></div>
+        </section>
+      </section>
+
+      <section class="view-panel" id="quotes-view" aria-labelledby="page-title">
+        <div class="section-intro"><span class="section-kicker">A LITTLE INSPIRATION</span><h2>A thought for today.</h2><p>Fetch a fresh quote and its author from the DummyJSON public API.</p></div>
+        <article class="quote-card panel-card">
+          <div class="quote-decor">“</div>
+          <div class="quote-label"><span class="quote-label-dot"></span> RANDOM QUOTE</div>
+          <blockquote id="quote-text">Your next favourite quote is just one click away.</blockquote>
+          <div class="quote-divider"></div>
+          <div class="quote-bottom"><div class="quote-author"><div class="author-avatar" id="author-avatar">Q</div><div><strong id="quote-author">DummyJSON API</strong><small>Quote contributor</small></div></div><button id="new-quote-button" class="primary-button" type="button">New quote <span>↻</span></button></div>
+        </article>
+        <div class="api-info-row"><div class="api-info-icon">{ }</div><div><strong>Connected endpoint</strong><span>dummyjson.com/quotes/random</span></div><span class="endpoint-status"><span class="connection-dot"></span> GET request</span></div>
+      </section>
+
+      <section class="view-panel" id="products-view" aria-labelledby="page-title">
+        <div class="products-toolbar">
+          <div class="section-intro"><span class="section-kicker">SAMPLE CATALOGUE</span><h2>Explore products.</h2><p>Search sample product records returned as JSON by a public API.</p></div>
+          <form id="product-form" class="product-search"><span>⌕</span><input id="product-search-input" type="search" placeholder="Search products…" aria-label="Search products" /><button type="submit">Search</button></form>
+        </div>
+        <div class="product-meta"><span id="product-count">Fetching catalogue…</span><span class="endpoint-mini">GET · dummyjson.com/products</span></div>
+        <div id="products-message" class="inline-message" role="status" aria-live="polite"></div>
+        <div id="products-grid" class="products-grid"><div class="product-loading">Loading product data…</div></div>
+        <div class="load-more-wrap"><button id="load-more-button" class="secondary-button" type="button">Load more products <span>↓</span></button></div>
+      </section>
+
+      <footer class="page-footer"><span>Built to explore public APIs</span><span>Data served by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> and <a href="https://dummyjson.com/" target="_blank" rel="noreferrer">DummyJSON</a></span></footer>
+    </main>
+  </div>
+
+  <div id="json-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="json-modal-title">
+    <div class="json-modal-card"><div class="modal-heading"><div><span class="section-kicker">API RESPONSE</span><h2 id="json-modal-title">Raw JSON data</h2></div><button id="close-json-modal" class="icon-button close-button" type="button" aria-label="Close JSON response">×</button></div><p class="modal-description">This is the structured data returned by the selected public endpoint.</p><pre id="raw-json-output">Load some data to view the response.</pre><div class="modal-actions"><button id="copy-json-button" class="secondary-button" type="button">Copy JSON</button><button id="close-json-modal-bottom" class="primary-button" type="button">Done</button></div></div>
+  </div>
+
+  <button id="json-floating-button" class="json-fab" type="button" title="View raw API response"><span>{ }</span> View JSON</button>
+  <script src="app.js"></script>
+</body>
+</html>
